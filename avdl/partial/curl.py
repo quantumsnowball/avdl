@@ -18,16 +18,14 @@ class Curl:
         self._url = url
         headers['range'] = f'bytes={start}-'
         self._req_headers = headers
-        self._curl = pycurl.Curl()
+        self._curl = curl = pycurl.Curl()
         self._resp_headers = BytesIO()
         self._resp_body = BytesIO()
-        curl = pycurl.Curl()
         curl.setopt(pycurl.HTTP_VERSION, pycurl.CURL_HTTP_VERSION_2_0)
         curl.setopt(pycurl.URL, url)
         curl.setopt(pycurl.HTTPHEADER, [f'{k}: {v}' for k, v in headers.items()])
         curl.setopt(pycurl.HEADERFUNCTION, self._resp_headers.write)
         curl.setopt(pycurl.WRITEDATA, self._resp_body)
-        self._curl = curl
 
     def __enter__(self) -> Self:
         # send
