@@ -6,6 +6,8 @@ from typing import Self
 
 import pycurl
 
+from avdl.utils.console import print_error
+
 
 class Curl:
     def __init__(
@@ -32,7 +34,11 @@ class Curl:
         self._curl.perform()
 
         # should response 206
-        assert self.status_code == 206, 'Error receiving partial content'
+        if (code := self.status_code) != 206:
+            print_error(f'\nResponse headers:\n{self.response_headers}\n')
+            if code == 403:
+                raise RuntimeError('403 forbidden, try starting video playback in browser to avoid CDN ban')
+            raise RuntimeError(f'Expecting 206 partial content, but got {code}')
 
         #
         return self
